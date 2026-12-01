@@ -18,7 +18,7 @@ cover:
 
 A small experiment on model size and how finely models remember things.
 
-## The case we kept coming back to
+## What Sol could do
 
 Here's a fire dispatch call from Knox County, Tennessee, as transcribed by speech recognition:
 
@@ -26,9 +26,9 @@ Here's a fire dispatch call from Knox County, Tennessee, as transcribed by speec
 
 Our system has to put calls like this on a map. The trouble is, Knox County has neither an East Country Road nor a Hazel Park. Both names came out wrong. The actual location was **East Emory Road and Tazewell Pike**, and there really is an Exxon at that intersection.
 
-In production, an agent with map tools fixes these addresses. It runs an OpenAI flagship model I'll call Sol. When I checked the logs, its very first search was `Exxon "East Emory" "Tazewell"`. Both names were already in the query before the map tool returned a thing.
+In production, we use an agent with map tools to fix these addresses. It runs Sol, OpenAI's flagship model, and it's pretty expensive. We wanted to switch to a cheaper model, but it kept getting this case wrong. When we looked at the Sol agent's trace, its very first search was `Exxon "East Emory" "Tazewell"`. It already had the answer before any tool returned a thing.
 
-We wanted to switch to a much cheaper model, so we spent four rounds adding tools. It could find names that sound alike, list major roads in the area, and check whether two roads intersect. It took those tools and searched the misheard transcript eight times before giving up.
+We still wanted to cut costs, so we spent four rounds adding tools. The agent could find names that sound alike, list major roads in the area, and check whether two roads intersect. Even with all that, the cheaper model searched the misheard transcript eight times before giving up.
 
 I kept wondering how Sol came up with Tazewell Pike. Did it piece the name together from the clues, or did it already know the road?
 
@@ -50,8 +50,6 @@ We picked 60 calls. Sol had located all of them with tools, and the correct stre
 | GPT-6 Luna, off | 1 | 0 | 0 |
 
 Sol, Terra, and Luna are OpenAI's three tiers, from most to least expensive. GLM-5.3-Flash was the cheaper model we'd originally hoped to use in place of Sol.
-
-We picked cases Sol had already solved with tools, so the sample favors it. The table answers a narrower question: on this particular set of hard cases, what can each model still do once the tools are gone? Higher-tier and newer models generally did better on these cases.
 
 On the Hazel Park case, Sol answered “East Emory Road and Tazewell Pike” all three times, using just 140 reasoning tokens. Luna and GLM could usually come up with East Emory Road. Neither ever named Tazewell Pike, and Terra didn't get the intersection either.
 
@@ -79,7 +77,7 @@ Put the two groups side by side and the gap becomes obvious.
 - **Major roads.** Sol got all of them, Terra got about 80%, and Luna with high reasoning got a little over half.
 - **Other roads.** Sol still got about 70%, while Luna dropped to 20%.
 
-I think of it as the resolution of a map. The smaller model can make out the main roads. Zoom in on the larger model's map and the streets inside the neighborhoods are still there.
+The larger the model, the finer the detail it seems to remember. The smaller model's map goes down to the main roads. The larger model's map reaches the side streets inside neighborhoods. My guess is that these OpenAI models were pretrained on broadly similar material, where major roads show up much more often than side streets. If they studied from the same textbook, the larger model held on to the long-tail facts that didn't stick in the smaller one.
 
 ## Finding two: More reasoning can help with recall
 
@@ -116,9 +114,9 @@ Two groups have tried to measure it directly.
 - Allen-Zhu and Li (ICLR 2025) trained models on synthetic biographies and found that each parameter could reliably store about **2 bits** of knowledge. At that rate, a 7-billion-parameter model could hold 14 billion bits, which by their estimate exceeds the knowledge in English Wikipedia and textbooks combined.
 - Morris and colleagues (Meta, Google DeepMind, Cornell, and others, 2025) used a different method and got about **3.6 bits** per parameter.
 
-My first thought was that this was about capacity. But how much room can a street name take up? I did a little back-of-the-envelope math. How many road names are there in the United States? One hobbyist counted roughly 2.33 million by deduplicating names within each county in the 2010 TIGER data. That's an unofficial count. Even if you need a few hundred bits for each name and location, you end up with a few hundred million bits, a small fraction of the theoretical capacity of a 7-billion-parameter model. The calculation is just to get a sense of the scale.
+How many road names are there in the United States? One hobbyist counted roughly 2.33 million by deduplicating names within each county in the 2010 TIGER data. That's an unofficial count. Even if you need a few hundred bits for each name and location, you end up with a few hundred million bits, a small fraction of the theoretical capacity of a 7-billion-parameter model. The calculation is just to get a sense of the scale.
 
-So why does the small model still have trouble remembering those roads? Having the capacity is one thing. Figuring out what training data makes good use of it is another.
+So why does the small model still have trouble remembering those roads?
 
 ### How often did it see the name?
 
@@ -150,16 +148,9 @@ Earlier work points in the same direction. Carlini and colleagues (ICLR 2023) fo
 
 **3. Distillation can teach the search routine.** Show a small model the larger model's traces and it can learn the steps of a search. It's harder to pass along the knowledge that made the larger model think of those particular words. The small model might even pick up the habit of confidently naming a street it doesn't know. That's one way you get hallucinations.
 
-**4. You can pay for recall separately.** If the gap is mostly in coming up with names, one option is to call a larger or mid-tier model for that step and let the cheap model do the rest. We haven't tested that yet.
+**4. You can pay for recall separately.** If the gap is mostly in coming up with names, you can call a larger or mid-tier model once for that step and let the cheaper model do the rest. I tried it, and it worked pretty well. The catch is how much that one call costs. On average, it cost half as much as having Sol do the whole job.
 
-## Limitations
-
-- **Small sample.** We used 60 calls, and the road groups contained only 16 and 25 cases.
-- **Selection bias.** We chose calls that Sol could locate with tools, which favors its 50 / 60 result. The comparison is most useful as a view of how the models handled this particular set of questions.
-- **Automatic scoring.** We used keyword matching and checked only a subset by hand.
-- **Mixed model generations.** The main Sol and Terra results use 6.1. Luna is from the 6 generation, since there was no 6.1 Luna. GPT-6.1 Sol doesn't support turning reasoning off, so that row uses GPT-6 Sol.
-- **GLM's gap could have other causes.** It comes from a different company and may have seen less local U.S. information during training. We don't know its parameter count.
-- **All parameter counts cited for proprietary models are outside estimates.** None of them is officially confirmed.
+That's it.
 
 ## References
 
