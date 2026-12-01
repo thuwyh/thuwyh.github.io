@@ -75,10 +75,10 @@ Kandpal and colleagues counted relevant documents in the training data. The more
 
 We don't have reliable public parameter counts for Sol, Terra, or Luna either. One study fit a relationship between obscure-fact accuracy and parameter count across 93 open-weight models, with an R² of 0.91, then used it to estimate the size of closed models. Even so, its revised 90% prediction interval spans roughly a factor of three in either direction. I'm happy using obscure questions to see how much a model knows about my own domain. I'd be a lot less confident using them to guess how many parameters it has. [Incompressible Knowledge Probes](https://arxiv.org/abs/2604.24827)
 
-## Pay for the first guess
+## Before the first search
 
-Back to the model swap. The cheaper model had a road database, phonetic matching, and an intersection checker. Our overall accuracy still stalled around 77%, compared with 87% for Sol. Looking back at those eight searches, the question I care about is this: after the first seven searches came up empty, why was the eighth still using the same wrong name?
+Back to the model swap. The cheaper model had a road database, phonetic matching, and an intersection checker. Its overall accuracy still stalled around 77%, compared with 87% for Sol. The tools ran through all eight searches, yet Tazewell Pike never made it into a query.
 
-Here's what I'd try next. Ask the larger model for a few possible street names on the hardest calls. Then hand the rest to the cheaper model: look up the roads, check that they intersect, and find the gas station nearby. We'd have to run it to find out how much of the gap it closes. At least we wouldn't be paying for the larger model at every step.
+For the next round, I'd try asking the larger model for candidate street names on the hardest calls. The cheaper model can still look up the roads, check the intersection, and find the gas station. We'll have to run it to see how much accuracy we get back.
 
-Next time I swap a model, I'll pull a batch of failures like these and ask it the same questions with the tools off. See which names it comes up with on its own. Then decide whether it needs another tool or a different model before the first search.
+At least I know which line of the log to look at now. On that Knox County call, the map tool hadn't returned a single result when Sol put Tazewell Pike in the search box. When we evaluate an agent, we usually look at whether it got the answer right. This time, the most revealing thing was what it searched for first.
