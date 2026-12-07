@@ -11,6 +11,9 @@ tags:
 - MoE
 - Architecture
 ShowToc: true
+cover:
+  image: "https://blog-1316632367.cos.ap-nanjing.myqcloud.com/obsidian/qwen4-cover-20261206.png"
+  alt: "Qwen4-35B-A3B cover"
 ---
 
 [中文版]({{< relref "2026-12-07-why-models-get-stronger-at-the-same-size.md" >}})

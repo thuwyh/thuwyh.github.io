@@ -11,6 +11,9 @@ tags:
 - MoE
 - 模型架构
 ShowToc: true
+cover:
+  image: "https://blog-1316632367.cos.ap-nanjing.myqcloud.com/obsidian/qwen4-cover-20261206.png"
+  alt: "Qwen4-35B-A3B 封面"
 ---
 
 [English version]({{< relref "2026-12-07-why-models-get-stronger-at-the-same-size-en.md" >}})
