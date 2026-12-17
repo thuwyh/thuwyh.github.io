@@ -1,5 +1,5 @@
 ---
-title: "From a Mocked Wrapper to Its Own Trajectory Model: What LangChain Teaches Builders"
+title: "Mocked for Years, LangChain Just Shipped Its Own Model"
 description: "LangChain just shipped raven-1, an in-house trajectory evaluation model. Looking back at how a mocked 2023 glue library pivoted into LangGraph, LangSmith ($3B valuation), and now vertical models, and why staying at the table matters."
 date: "2026-12-17T16:30:00+08:00"
 draft: false

@@ -1,5 +1,5 @@
 ---
-title: "从被群嘲的脚手架到自研轨迹模型：LangChain 给创业者上的一课"
+title: "被嫌弃了四年的 LangChain，今天发了自己的模型"
 description: "LangChain 刚发布自研轨迹评估模型 raven-1。回看它从 2023 年被开发者群嘲的胶水脚手架，一路转身 LangGraph、LangSmith（估值 30 亿美元）再到垂直模型的四年演进，聊聊留在牌桌上的真正价值。"
 date: "2026-12-17T16:30:00+08:00"
 draft: false
